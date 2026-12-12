@@ -1,0 +1,43 @@
+# Runs the autonomous agent on a schedule and commits its new calls back to
+# data/log.json. Each commit to main triggers a fresh Vercel deploy, so the
+# live feed picks up new calls automatically — no human in the loop.
+# Secret needed: COINGECKO_API_KEY.
+name: crier
+
+on:
+  schedule:
+    - cron: "0 */3 * * *" # every 3 hours
+  workflow_dispatch:
+
+concurrency:
+  group: crier
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  call:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: node scripts/agent.ts
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+      - name: Commit updated log
+        run: |
+          git config user.name "the-crier-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/log.json
+          if git diff --cached --quiet; then
+            echo "No new calls, nothing to commit."
+          else
+            git commit -m "chore: agent run $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            git push
+          fi
