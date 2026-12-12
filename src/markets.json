@@ -1,0 +1,15 @@
+[
+  { "id": 0, "symbol": "MEME", "name": "Meme coins", "category": "meme-token", "blurb": "Every meme coin on CoinGecko added together: dog coins, frog coins, cat coins and the rest." },
+  { "id": 1, "symbol": "AI", "name": "Artificial Intelligence", "category": "artificial-intelligence", "blurb": "Tokens of projects that build AI, compute for AI, or data for AI." },
+  { "id": 2, "symbol": "AGENTS", "name": "AI Agents", "category": "ai-agents", "blurb": "Tokens of autonomous AI agents and the platforms that launch them. Small, fast and wild." },
+  { "id": 3, "symbol": "SOLMEME", "name": "Solana memes", "category": "solana-meme-coins", "blurb": "Only the meme coins that live on Solana. The degen corner of the degen corner." },
+  { "id": 4, "symbol": "DEPIN", "name": "DePIN", "category": "depin", "blurb": "Decentralized physical infrastructure: crypto networks for wireless, storage, GPUs, maps and sensors." },
+  { "id": 5, "symbol": "RWA", "name": "Real-world assets", "category": "real-world-assets-rwa", "blurb": "Tokens that bring real things on-chain: treasuries, credit, real estate, gold." },
+  { "id": 6, "symbol": "DOGS", "name": "Dog coins", "category": "dog-themed-coins", "blurb": "DOGE, SHIB and every other dog-themed coin, added up." },
+  { "id": 7, "symbol": "CATS", "name": "Cat coins", "category": "cat-themed-coins", "blurb": "Every cat-themed coin on CoinGecko. Small, loud and fast." },
+  { "id": 8, "symbol": "FROGS", "name": "Frog coins", "category": "frog-themed-coins", "blurb": "PEPE and the other frog-themed coins." },
+  { "id": 9, "symbol": "PUMP", "name": "Pump.fun coins", "category": "pump-fun", "blurb": "Coins launched on pump.fun, Solana's meme coin factory." },
+  { "id": 10, "symbol": "PREDICT", "name": "Prediction markets", "category": "prediction-markets", "blurb": "Tokens of prediction market projects. Yes, a bet on betting." },
+  { "id": 11, "symbol": "PRIVACY", "name": "Privacy coins", "category": "privacy-coins", "blurb": "Coins built for private payments." },
+  { "id": 12, "symbol": "GAMING", "name": "Crypto gaming", "category": "gaming", "blurb": "Tokens of blockchain games and gaming platforms." }
+]
