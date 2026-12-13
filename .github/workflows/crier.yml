@@ -27,6 +27,16 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci --ignore-scripts
+      - name: Restore devnet vault keypair
+        run: |
+          mkdir -p data
+          if [ -n "${CRIER_VAULT_SECRET_KEY}" ]; then
+            printf '%s' "$CRIER_VAULT_SECRET_KEY" > data/devnet-keypair.json
+          else
+            echo "CRIER_VAULT_SECRET_KEY not set -- agent will run without payout capability this run."
+          fi
+        env:
+          CRIER_VAULT_SECRET_KEY: ${{ secrets.CRIER_VAULT_SECRET_KEY }}
       - run: node scripts/agent.ts
         env:
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
@@ -34,7 +44,7 @@ jobs:
         run: |
           git config user.name "the-crier-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/log.json
+          git add data/log.json data/predictions.json
           if git diff --cached --quiet; then
             echo "No new calls, nothing to commit."
           else

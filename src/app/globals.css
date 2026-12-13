@@ -52,3 +52,65 @@ body {
 .num {
   font-variant-numeric: tabular-nums;
 }
+
+/* The wordmark's one animated element: a terminal cursor, since this is an agent
+   that's always broadcasting -- distinct from the sister app's heartbeat dot. */
+.crier-cursor {
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 0.08em;
+  background: var(--accent);
+  vertical-align: text-bottom;
+  animation: crier-blink 1s step-end infinite;
+}
+
+@keyframes crier-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .crier-cursor {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* Restyle the wallet-adapter default UI to roughly match the site theme instead
+   of its default purple, without forking the component. */
+.wallet-adapter-button {
+  background: var(--surface-2) !important;
+  color: var(--accent) !important;
+  font-family: var(--font-geist-sans), system-ui, sans-serif !important;
+  font-size: 0.875rem !important;
+  height: 2.25rem !important;
+  line-height: 1 !important;
+  border-radius: 0.5rem !important;
+  border: 1px solid var(--border) !important;
+}
+.wallet-adapter-button:not([disabled]):hover {
+  background: var(--border) !important;
+}
+.wallet-adapter-button-trigger {
+  background: var(--surface-2) !important;
+}
+.wallet-adapter-modal-wrapper {
+  background: var(--surface) !important;
+  color: var(--text) !important;
+}
+.wallet-adapter-modal-title {
+  color: var(--text) !important;
+}
+.wallet-adapter-modal-list .wallet-adapter-button {
+  background: var(--surface) !important;
+}
+.wallet-adapter-modal-list .wallet-adapter-button:hover {
+  background: var(--surface-2) !important;
+}

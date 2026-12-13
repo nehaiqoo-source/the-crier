@@ -15,10 +15,15 @@
 import { readFile, writeFile, mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { Connection, Keypair, PublicKey, SystemProgram, Transaction, sendAndConfirmTransaction } from "@solana/web3.js";
 import markets from "../src/markets.json" with { type: "json" };
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const LOG_PATH = `${__dirname}/../data/log.json`;
+const PREDICTIONS_PATH = `${__dirname}/../data/predictions.json`;
+const KEYPAIR_PATH = `${__dirname}/../data/devnet-keypair.json`;
+const DEVNET_RPC = "https://api.devnet.solana.com";
+const ROUND_DURATION_MS = 24 * 3600 * 1000;
 const KEEP_MS = 30 * 24 * 3600 * 1000; // keep a 30-day rolling window
 
 // --- Thresholds for the rule-based call. Kept simple and auditable on purpose. ---
@@ -103,21 +108,209 @@ export function buildReasoning(name: string, row: CategoryRow): { label: Label; 
   if (label === "Bullish") {
     const strength = change != null && change >= STRONG_BULL ? "surging" : "climbing";
     const volNote = turnover != null && turnover >= HIGH_TURNOVER ? " on heavy trading volume" : "";
-    reasoning = `${name} are up ${changeAbs} in 24h to ${mcapStr}${leader} — ${strength}${volNote}, momentum building.`;
+    reasoning = `${name} are up ${changeAbs} in 24h to ${mcapStr}${leader}: ${strength}${volNote}, momentum building.`;
   } else if (label === "Bearish") {
     const strength = change != null && change <= STRONG_BEAR ? "sharp sell-off" : "pullback";
     const volNote = turnover != null && turnover >= HIGH_TURNOVER ? ", with heavy volume confirming the move" : "";
-    reasoning = `${name} are down ${changeAbs} in 24h to ${mcapStr}${leader} — a ${strength}${volNote}.`;
+    reasoning = `${name} are down ${changeAbs} in 24h to ${mcapStr}${leader}: a ${strength}${volNote}.`;
   } else {
     const turnoverNote =
       turnover != null && turnover <= LOW_TURNOVER
-        ? "on thin trading volume"
+        ? " on thin trading volume"
         : turnover != null && turnover >= HIGH_TURNOVER
-          ? "despite active trading volume"
+          ? " despite active trading volume"
           : "";
-    reasoning = `${name} are roughly flat over 24h (${change == null ? "n/a" : (change >= 0 ? "+" : "") + change.toFixed(1) + "%"}) at ${mcapStr}${leader} ${turnoverNote} — the narrative is treading water.`.replace(/\s+—/, " —").replace(/\s+/g, " ").trim();
+    reasoning = `${name} are roughly flat over 24h (${change == null ? "n/a" : (change >= 0 ? "+" : "") + change.toFixed(1) + "%"}) at ${mcapStr}${leader}${turnoverNote}. The narrative is treading water.`;
   }
   return { label, reasoning, turnover, topCoin };
+}
+
+// --- Crier Market: prediction rounds + pari-mutuel resolution/payout engine ---
+
+export type PredictionSide = "agree" | "disagree";
+export type Outcome = "hit" | "miss" | "void";
+
+export interface Position {
+  wallet: string;
+  side: PredictionSide;
+  stakeLamports: number;
+  txSig: string;
+  placedAt: number;
+  paid: boolean;
+  payoutTxSig: string | null;
+  payoutLamports: number | null;
+}
+
+export interface Round {
+  id: string;
+  category: string;
+  symbol: string;
+  name: string;
+  agentLabel: Label;
+  agentReasoning: string;
+  opensAt: number;
+  resolvesAt: number;
+  resolved: boolean;
+  outcome: Outcome | null;
+  actualChange24hPct: number | null;
+  vaultPubkey: string;
+  positions: Position[];
+}
+
+interface Predictions {
+  rounds: Round[];
+}
+
+async function loadPredictions(): Promise<Predictions> {
+  try {
+    const raw = await readFile(PREDICTIONS_PATH, "utf8");
+    const parsed = JSON.parse(raw) as Predictions;
+    if (!Array.isArray(parsed.rounds)) return { rounds: [] };
+    return parsed;
+  } catch {
+    return { rounds: [] };
+  }
+}
+
+async function savePredictions(predictions: Predictions): Promise<void> {
+  await mkdir(dirname(PREDICTIONS_PATH), { recursive: true });
+  await writeFile(PREDICTIONS_PATH, JSON.stringify(predictions, null, 2) + "\n", "utf8");
+}
+
+async function loadVaultKeypair(): Promise<Keypair> {
+  const raw = await readFile(KEYPAIR_PATH, "utf8");
+  const secret = Uint8Array.from(JSON.parse(raw) as number[]);
+  return Keypair.fromSecretKey(secret);
+}
+
+/** Same hit/miss rule as scorePriorCall, applied to a round's agentLabel. */
+function isHit(agentLabel: Label, currentChange24h: number): boolean {
+  if (agentLabel === "Bullish") return currentChange24h > 0;
+  if (agentLabel === "Bearish") return currentChange24h < 0;
+  return Math.abs(currentChange24h) < BULL;
+}
+
+/**
+ * Decide outcome for a due-but-unresolved round and fill in pari-mutuel payout amounts
+ * (lamports) on each position. Does NOT send any transactions -- that happens in a
+ * separate pass so we can dry-run the total against the vault's on-chain balance first.
+ */
+function resolveRound(round: Round, byId: Map<string, CategoryRow>): void {
+  const row = byId.get(round.category);
+  const currentChange24h = row?.market_cap_change_24h ?? null;
+
+  let outcome: Outcome;
+  if (!row || currentChange24h == null) {
+    outcome = "void";
+  } else {
+    outcome = isHit(round.agentLabel, currentChange24h) ? "hit" : "miss";
+  }
+
+  round.outcome = outcome;
+  round.actualChange24hPct = currentChange24h;
+  round.resolved = true;
+
+  const totalPoolLamports = round.positions.reduce((sum, p) => sum + p.stakeLamports, 0);
+
+  const refundEveryone = () => {
+    for (const p of round.positions) {
+      p.payoutLamports = p.stakeLamports;
+      p.paid = false; // real refund transfer still needs to be sent
+      p.payoutTxSig = null;
+    }
+  };
+
+  if (outcome === "void") {
+    refundEveryone();
+    return;
+  }
+
+  const winningSide: PredictionSide = outcome === "hit" ? "agree" : "disagree";
+  const winners = round.positions.filter((p) => p.side === winningSide);
+  const sumWinningStake = winners.reduce((sum, p) => sum + p.stakeLamports, 0);
+
+  if (winners.length === 0 || sumWinningStake === 0) {
+    // Nobody backed the winning side -- avoid stranding the pool, refund everyone instead.
+    refundEveryone();
+    return;
+  }
+
+  for (const p of round.positions) {
+    if (p.side === winningSide) {
+      p.payoutLamports = Math.floor((totalPoolLamports * p.stakeLamports) / sumWinningStake);
+      p.paid = false; // pending real transfer
+      p.payoutTxSig = null;
+    } else {
+      p.payoutLamports = 0;
+      p.paid = true; // zero payout, nothing to send
+      p.payoutTxSig = null;
+    }
+  }
+}
+
+/**
+ * Send pending (paid === false, payoutLamports > 0) payouts across all rounds, in order,
+ * dry-running the total against the vault's current devnet balance first so we never
+ * attempt a transfer we know will fail from insufficient funds. Any individual transfer
+ * failure is caught and logged; that position is simply left paid:false for a future run.
+ */
+async function sendPendingPayouts(predictions: Predictions, vault: Keypair): Promise<void> {
+  const pending: { round: Round; position: Position }[] = [];
+  for (const round of predictions.rounds) {
+    if (!round.resolved) continue;
+    for (const position of round.positions) {
+      if (!position.paid && position.payoutLamports != null && position.payoutLamports > 0) {
+        pending.push({ round, position });
+      }
+    }
+  }
+  if (pending.length === 0) return;
+
+  const connection = new Connection(DEVNET_RPC, "confirmed");
+  let vaultBalance: number;
+  try {
+    vaultBalance = await connection.getBalance(vault.publicKey);
+  } catch (err) {
+    console.error(`Could not fetch vault balance, skipping all payouts this run: ${(err as Error).message}`);
+    return;
+  }
+
+  const totalPending = pending.reduce((sum, { position }) => sum + (position.payoutLamports ?? 0), 0);
+  if (totalPending > vaultBalance) {
+    console.warn(
+      `Vault balance (${vaultBalance} lamports) is insufficient to cover all pending payouts ` +
+        `(${totalPending} lamports). Processing as many as the balance allows, in round order; ` +
+        `the rest stay paid:false for a future run.`,
+    );
+  }
+
+  let remaining = vaultBalance;
+  for (const { round, position } of pending) {
+    const amount = position.payoutLamports ?? 0;
+    if (amount > remaining) {
+      console.warn(`Skipping payout for round ${round.id} wallet ${position.wallet} (${amount} lamports) -- insufficient vault funds this run.`);
+      continue;
+    }
+    let destination: PublicKey;
+    try {
+      destination = new PublicKey(position.wallet);
+    } catch (err) {
+      console.error(`Round ${round.id}: invalid wallet "${position.wallet}", leaving paid:false. Error: ${(err as Error).message}`);
+      continue;
+    }
+    try {
+      const tx = new Transaction().add(
+        SystemProgram.transfer({ fromPubkey: vault.publicKey, toPubkey: destination, lamports: amount }),
+      );
+      const sig = await sendAndConfirmTransaction(connection, tx, [vault]);
+      position.paid = true;
+      position.payoutTxSig = sig;
+      remaining -= amount;
+      console.log(`Round ${round.id}: paid ${amount} lamports to ${position.wallet} -- https://explorer.solana.com/tx/${sig}?cluster=devnet`);
+    } catch (err) {
+      console.error(`Round ${round.id}: payout transfer to ${position.wallet} failed, leaving paid:false for retry. Error: ${(err as Error).message}`);
+    }
+  }
 }
 
 async function loadLog(): Promise<Log> {
@@ -172,8 +365,17 @@ async function main() {
   const byId = new Map(rows.map((r) => [r.id, r]));
 
   const log = await loadLog();
+  const predictions = await loadPredictions();
   const now = Date.now();
   let added = 0;
+
+  let vault: Keypair | undefined;
+  try {
+    vault = await loadVaultKeypair();
+  } catch (err) {
+    console.warn(`Could not load devnet vault keypair (predictions market disabled this run): ${(err as Error).message}`);
+  }
+  const vaultPubkey = vault?.publicKey.toBase58() ?? "UNKNOWN";
 
   for (const m of markets) {
     const row = byId.get(m.category);
@@ -201,11 +403,45 @@ async function main() {
     log.entries.push(entry);
     added++;
     console.log(`[${m.symbol}] ${label} — ${reasoning}`);
+
+    predictions.rounds.push({
+      id: `${m.category}-${now}`,
+      category: m.category,
+      symbol: m.symbol,
+      name: m.name,
+      agentLabel: label,
+      agentReasoning: reasoning,
+      opensAt: now,
+      resolvesAt: now + ROUND_DURATION_MS,
+      resolved: false,
+      outcome: null,
+      actualChange24hPct: null,
+      vaultPubkey,
+      positions: [],
+    });
   }
 
   log.entries = log.entries.filter((e) => now - e.ts <= KEEP_MS);
   await saveLog(log);
   console.log(`Appended ${added} call(s). Log now has ${log.entries.length} entries (kept ${KEEP_MS / 86400000} days).`);
+
+  let resolvedCount = 0;
+  for (const round of predictions.rounds) {
+    if (!round.resolved && round.resolvesAt <= now) {
+      resolveRound(round, byId);
+      resolvedCount++;
+      console.log(`Resolved round ${round.id}: outcome=${round.outcome} actualChange24h=${round.actualChange24hPct ?? "n/a"} positions=${round.positions.length}`);
+    }
+  }
+
+  if (vault) {
+    await sendPendingPayouts(predictions, vault);
+  } else if (resolvedCount > 0) {
+    console.warn("No vault keypair loaded -- skipping payout sends this run; positions left paid:false for a future run.");
+  }
+
+  await savePredictions(predictions);
+  console.log(`Predictions market: ${added} new round(s) opened, ${resolvedCount} round(s) resolved this run. Total rounds: ${predictions.rounds.length}.`);
 }
 
 main().catch((err) => {
