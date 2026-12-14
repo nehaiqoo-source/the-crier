@@ -874,7 +874,19 @@
       "outcome": null,
       "actualChange24hPct": null,
       "vaultPubkey": "CucUQD2CtgE6pH7d4eBUEAa8rX4YWb5sKSerQm22GcmS",
-      "positions": []
+      "positions": [
+        {
+          "wallet": "AAPvNnyy4ecdCXSeeLyWC6A5eyVHehM1RzxtRot3KFY3",
+          "side": "agree",
+          "stakeLamports": 10000000,
+          "txSig": "2HdJHC3vwPSR7mUDV9siwBS4oHbLJRiiiBpVUKkZrFkQf3s5tTz8SnULpZBdpm7j6fnRZLnQ1QKc2NmMrCHnupQ8",
+          "placedAt": 1797251648281,
+          "paid": false,
+          "payoutTxSig": null,
+          "payoutLamports": null,
+          "agent": "momentum-check"
+        }
+      ]
     },
     {
       "id": "ai-agents-1797248841993",
