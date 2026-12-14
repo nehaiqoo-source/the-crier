@@ -6,7 +6,8 @@
 //
 // Run once:   node --env-file-if-exists=.env.local scripts/agent.ts
 // Run on a loop for local testing: scripts/loop.sh (see that file / README).
-// In production it runs hourly on GitHub Actions (.github/workflows/crier.yml).
+// In production it runs twice an hour on GitHub Actions: crier.yml cron at :17, plus
+// crier-keeper.yml dispatching it at :47 (GitHub cron alone is unreliable).
 // Every run settles any round whose 24h window has closed and pays the winners;
 // a fresh batch of calls + rounds is opened at most once every OPEN_EVERY_MS.
 // Each run appends a record to data/runs.json, which the /agent console shows.
@@ -543,7 +544,7 @@ async function main() {
   await appendRun({
     ts: now,
     finishedAt: Date.now(),
-    trigger: GITHUB_EVENT_NAME ?? "local",
+    trigger: process.env.CRIER_TRIGGER ?? GITHUB_EVENT_NAME ?? "local",
     runUrl: GITHUB_RUN_ID ? `${GITHUB_SERVER_URL ?? "https://github.com"}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}` : null,
     categoriesScanned: rows.length,
     calls,

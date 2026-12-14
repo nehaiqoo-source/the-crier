@@ -1,0 +1,50 @@
+# Backup scheduler for the Crier agent. GitHub's own cron is best-effort and often
+# delays or drops runs, so this job stays alive for ~5h50m and dispatches the
+# agent workflow (crier.yml) at :47 past every hour, then dispatches itself again
+# before the 6h job limit. Together with crier.yml's own ":17" cron, the agent gets
+# two chances an hour to settle due rounds and pay winners, with no human involved.
+#
+# Note: workflow_dispatch is the one event a GITHUB_TOKEN may trigger, which is what
+# lets this chain itself. The cron below restarts the chain if it ever breaks.
+name: crier-keeper
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 */6 * * *"
+
+concurrency:
+  group: crier-keeper
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  keep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Dispatch the agent at :47 every hour for ~5h40m
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          end=$(( $(date +%s) + 340 * 60 ))
+          while :; do
+            now=$(date +%s)
+            min=$(date -u +%-M); sec=$(date -u +%-S)
+            wait=$(( ((47 - min + 60) % 60) * 60 - sec ))
+            [ "$wait" -le 0 ] && wait=$(( wait + 3600 ))
+            [ $(( now + wait )) -ge "$end" ] && break
+            echo "next agent run in ${wait}s"
+            sleep "$wait"
+            gh workflow run crier.yml --ref main -f source=keeper && echo "dispatched crier.yml at $(date -u +%H:%M:%S)"
+          done
+      - name: Hand over to a fresh keeper
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh workflow run crier-keeper.yml --ref main

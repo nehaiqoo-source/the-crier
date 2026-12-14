@@ -41,11 +41,16 @@ export async function readRuns(): Promise<RunRecord[]> {
   }
 }
 
-/** The workflow cron is "17 * * * *": next :17 past the hour, in UTC. */
+/** Runs are scheduled at :17 (crier.yml cron) and :47 (crier-keeper.yml) every hour. */
 export function nextScheduledRun(now: number = Date.now()): number {
   const d = new Date(now);
-  d.setUTCMinutes(17, 0, 0);
-  if (d.getTime() <= now) d.setUTCHours(d.getUTCHours() + 1);
+  const min = d.getUTCMinutes();
+  if (min < 17) d.setUTCMinutes(17, 0, 0);
+  else if (min < 47) d.setUTCMinutes(47, 0, 0);
+  else {
+    d.setUTCHours(d.getUTCHours() + 1);
+    d.setUTCMinutes(17, 0, 0);
+  }
   return d.getTime();
 }
 

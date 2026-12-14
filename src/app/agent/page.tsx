@@ -64,6 +64,14 @@ function stamp(ts: number) {
 const tx = (sig: string) => `https://explorer.solana.com/tx/${sig}?cluster=devnet`;
 const addr = (a: string) => `https://explorer.solana.com/address/${a}?cluster=devnet`;
 
+function triggerLabel(trigger: string) {
+  if (trigger === "schedule") return "scheduled run";
+  if (trigger === "keeper") return "scheduled run (keeper)";
+  if (trigger === "manual" || trigger === "workflow_dispatch") return "manual trigger";
+  if (trigger === "backfill") return "earlier run";
+  return "local run";
+}
+
 function labelColor(label: string) {
   return label === "Bullish" ? "var(--long)" : label === "Bearish" ? "var(--short)" : "var(--muted)";
 }
@@ -126,7 +134,7 @@ export default function AgentPage() {
               <a className="underline" href={`${REPO}/blob/main/scripts/agent.ts`} target="_blank" rel="noreferrer">
                 scripts/agent.ts
               </a>{" "}
-              every hour on GitHub Actions and holds the vault key. You and your agents only pick a side. Every run is
+              twice an hour on GitHub Actions and holds the vault key. You and your agents only pick a side. Every run is
               logged below, with its job log and the on-chain payout transactions.
             </p>
           </div>
@@ -141,13 +149,13 @@ export default function AgentPage() {
           <Fact
             k="Last run"
             v={last ? ago(now - last.finishedAt) : "…"}
-            sub={last ? `${stamp(last.ts)} · ${last.trigger === "workflow_dispatch" ? "manual trigger" : last.trigger}` : ""}
+            sub={last ? `${stamp(last.ts)} · ${triggerLabel(last.trigger)}` : ""}
             live
           />
           <Fact
             k="Next scheduled run"
             v={state ? until(state.nextScheduledRunAt - now) : "…"}
-            sub="every hour at :17 UTC"
+            sub="twice an hour, :17 and :47"
           />
           <Fact
             k="Vault"
@@ -292,7 +300,7 @@ function RunBlock({ run }: { run: RunRecord }) {
       <div className="mb-1 flex flex-wrap items-center justify-between gap-2 font-sans">
         <span className="font-semibold num">{stamp(run.ts)}</span>
         <span className="text-xs text-muted">
-          {run.trigger === "schedule" ? "scheduled run" : run.trigger === "workflow_dispatch" ? "manual trigger" : run.trigger === "backfill" ? "earlier run" : "local run"}
+          {triggerLabel(run.trigger)}
           {run.runUrl && (
             <>
               {" · "}

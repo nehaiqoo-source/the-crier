@@ -11,6 +11,11 @@ on:
     # a new batch of calls every ~3h (OPEN_EVERY_MS in scripts/agent.ts).
     - cron: "17 * * * *"
   workflow_dispatch:
+    inputs:
+      source:
+        description: "Who triggered this run (the keeper workflow passes 'keeper')"
+        required: false
+        default: manual
 
 concurrency:
   group: crier
@@ -43,6 +48,7 @@ jobs:
       - run: node scripts/agent.ts
         env:
           COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+          CRIER_TRIGGER: ${{ github.event_name == 'schedule' && 'schedule' || inputs.source || 'manual' }}
       - name: Commit updated log
         run: |
           git config user.name "the-crier-bot"
