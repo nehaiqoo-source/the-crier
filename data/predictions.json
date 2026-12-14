@@ -514,7 +514,18 @@
       "outcome": null,
       "actualChange24hPct": null,
       "vaultPubkey": "CucUQD2CtgE6pH7d4eBUEAa8rX4YWb5sKSerQm22GcmS",
-      "positions": []
+      "positions": [
+        {
+          "wallet": "7oWKyoo8q44Y4AnvwSRRVjaZxQvBayjskkhzSJdGrB68",
+          "side": "agree",
+          "stakeLamports": 20000000,
+          "txSig": "5CgC26DSQha8izsH4AygfUFDdgRU2mHe7uX9eBbvgUJHWdCBE2VsiK8rX7JVV19JWsp8CDEnXz65LMDSTgJvSH1s",
+          "placedAt": 1797251508517,
+          "paid": false,
+          "payoutTxSig": null,
+          "payoutLamports": null
+        }
+      ]
     },
     {
       "id": "cat-themed-coins-1797195885243",
