@@ -524,6 +524,16 @@
           "paid": false,
           "payoutTxSig": null,
           "payoutLamports": null
+        },
+        {
+          "wallet": "7oWKyoo8q44Y4AnvwSRRVjaZxQvBayjskkhzSJdGrB68",
+          "side": "agree",
+          "stakeLamports": 20000000,
+          "txSig": "4DCCtBJWytYWDbSL3pEsRsBn13pBtEtvHUeZsjtBef9WegGtCvZ3JqFBvNN82f5CQiVLPURMujiG12xcHGyLNMx",
+          "placedAt": 1797251622094,
+          "paid": false,
+          "payoutTxSig": null,
+          "payoutLamports": null
         }
       ]
     },
