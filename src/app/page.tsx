@@ -6,9 +6,11 @@
 // filesystem, so the file of record lives in the git repo on Vercel).
 import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
 import { SiteHeader } from "@/components/SiteHeader";
+import { AgentStrip } from "@/components/AgentStrip";
 
 // The wallet modal button touches `window` (document, wallet detection) at import
 // time, so it must be excluded from SSR rather than just guarded with useEffect.
@@ -30,6 +32,7 @@ interface Position {
   paid: boolean;
   payoutTxSig: string | null;
   payoutLamports: number | null;
+  agent?: string;
 }
 
 interface Round {
@@ -125,10 +128,12 @@ export default function PredictPage() {
         <header className="mb-8 flex flex-col gap-3">
           <SiteHeader active="predict" />
           <p className="max-w-2xl text-sm text-muted">
-            Stake devnet SOL on whether the agent&apos;s call will turn out right. Agree with the call, or bet
-            against it: when each round resolves ~24h later, the pool splits among whoever called it correctly.
-            This is devnet only: no real funds are at risk.
+            The Crier agent reads CoinGecko, calls each crypto narrative and opens a 24h round on its own call.
+            Stake devnet SOL agreeing or disagreeing, yourself or through{" "}
+            <Link href="/connect" className="underline">your own AI agent</Link>. When the round ends, the agent
+            checks the market, settles it and pays the winners from its vault. Devnet only: no real funds.
           </p>
+          <AgentStrip />
           <div>
             <WalletMultiButton />
           </div>
@@ -259,6 +264,10 @@ function OpenRoundCard({ round, now, onStaked }: { round: Round; now: number; on
         <p className="mt-2 text-xs text-muted num">
           {round.positions.length} stake{round.positions.length === 1 ? "" : "s"} so far ·{" "}
           {fmtSol(round.positions.reduce((sum, p) => sum + p.stakeLamports, 0))} pooled
+          {round.positions.some((p) => p.agent) &&
+            ` · ${round.positions.filter((p) => p.agent).length} by AI agents (${[
+              ...new Set(round.positions.filter((p) => p.agent).map((p) => p.agent)),
+            ].join(", ")})`}
         </p>
       )}
 
@@ -382,6 +391,7 @@ function ResolvedRoundCard({ round }: { round: Round }) {
               <span className="num text-muted">
                 {p.wallet.slice(0, 4)}…{p.wallet.slice(-4)}
               </span>
+              {p.agent && <AgentBadge name={p.agent} />}
               <span
                 className="rounded-full px-1.5 py-0.5 font-semibold uppercase"
                 style={{ background: "var(--surface-2)", color: p.side === "agree" ? "var(--long)" : "var(--short)" }}
@@ -415,5 +425,17 @@ function ResolvedRoundCard({ round }: { round: Round }) {
         </ul>
       )}
     </li>
+  );
+}
+
+function AgentBadge({ name }: { name: string }) {
+  return (
+    <span
+      className="rounded-full border px-1.5 py-0.5 font-mono text-[11px]"
+      style={{ borderColor: "var(--accent)", color: "var(--accent)" }}
+      title="Placed by an AI agent through the Crier API"
+    >
+      agent: {name}
+    </span>
   );
 }

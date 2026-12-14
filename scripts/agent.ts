@@ -6,9 +6,10 @@
 //
 // Run once:   node --env-file-if-exists=.env.local scripts/agent.ts
 // Run on a loop for local testing: scripts/loop.sh (see that file / README).
-// In production this is intended to run on a schedule via GitHub Actions, every
-// ~30 minutes, modeled on long-tail-perps/.github/workflows/keeper.yml's
-// schedule + workflow_dispatch + concurrency pattern (not set up yet — see README).
+// In production it runs hourly on GitHub Actions (.github/workflows/crier.yml).
+// Every run settles any round whose 24h window has closed and pays the winners;
+// a fresh batch of calls + rounds is opened at most once every OPEN_EVERY_MS.
+// Each run appends a record to data/runs.json, which the /agent console shows.
 //
 // Needs: COINGECKO_API_KEY (CoinGecko Pro API key).
 
@@ -22,6 +23,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const LOG_PATH = `${__dirname}/../data/log.json`;
 const PREDICTIONS_PATH = `${__dirname}/../data/predictions.json`;
 const KEYPAIR_PATH = `${__dirname}/../data/devnet-keypair.json`;
+const RUNS_PATH = `${__dirname}/../data/runs.json`;
+const OPEN_EVERY_MS = 3 * 3600 * 1000 - 10 * 60 * 1000; // new calls every ~3h (10 min slack for cron drift)
+const KEEP_RUNS = 400;
 const DEVNET_RPC = "https://api.devnet.solana.com";
 const ROUND_DURATION_MS = 24 * 3600 * 1000;
 const KEEP_MS = 30 * 24 * 3600 * 1000; // keep a 30-day rolling window
@@ -254,7 +258,16 @@ function resolveRound(round: Round, byId: Map<string, CategoryRow>): void {
  * attempt a transfer we know will fail from insufficient funds. Any individual transfer
  * failure is caught and logged; that position is simply left paid:false for a future run.
  */
-async function sendPendingPayouts(predictions: Predictions, vault: Keypair): Promise<void> {
+export interface PayoutRecord {
+  roundId: string;
+  symbol: string;
+  wallet: string;
+  lamports: number;
+  sig: string;
+  kind: "win" | "refund";
+}
+
+async function sendPendingPayouts(predictions: Predictions, vault: Keypair, paidOut: PayoutRecord[]): Promise<number> {
   const pending: { round: Round; position: Position }[] = [];
   for (const round of predictions.rounds) {
     if (!round.resolved) continue;
@@ -264,7 +277,8 @@ async function sendPendingPayouts(predictions: Predictions, vault: Keypair): Pro
       }
     }
   }
-  if (pending.length === 0) return;
+  if (pending.length === 0) return 0;
+  let failures = 0;
 
   const connection = new Connection(DEVNET_RPC, "confirmed");
   let vaultBalance: number;
@@ -272,7 +286,7 @@ async function sendPendingPayouts(predictions: Predictions, vault: Keypair): Pro
     vaultBalance = await connection.getBalance(vault.publicKey);
   } catch (err) {
     console.error(`Could not fetch vault balance, skipping all payouts this run: ${(err as Error).message}`);
-    return;
+    return pending.length;
   }
 
   const totalPending = pending.reduce((sum, { position }) => sum + (position.payoutLamports ?? 0), 0);
@@ -289,6 +303,7 @@ async function sendPendingPayouts(predictions: Predictions, vault: Keypair): Pro
     const amount = position.payoutLamports ?? 0;
     if (amount > remaining) {
       console.warn(`Skipping payout for round ${round.id} wallet ${position.wallet} (${amount} lamports) -- insufficient vault funds this run.`);
+      failures++;
       continue;
     }
     let destination: PublicKey;
@@ -296,6 +311,7 @@ async function sendPendingPayouts(predictions: Predictions, vault: Keypair): Pro
       destination = new PublicKey(position.wallet);
     } catch (err) {
       console.error(`Round ${round.id}: invalid wallet "${position.wallet}", leaving paid:false. Error: ${(err as Error).message}`);
+      failures++;
       continue;
     }
     try {
@@ -306,11 +322,60 @@ async function sendPendingPayouts(predictions: Predictions, vault: Keypair): Pro
       position.paid = true;
       position.payoutTxSig = sig;
       remaining -= amount;
+      paidOut.push({
+        roundId: round.id,
+        symbol: round.symbol,
+        wallet: position.wallet,
+        lamports: amount,
+        sig,
+        kind: round.outcome === "void" || round.positions.every((p) => p.payoutLamports === p.stakeLamports) ? "refund" : "win",
+      });
       console.log(`Round ${round.id}: paid ${amount} lamports to ${position.wallet} -- https://explorer.solana.com/tx/${sig}?cluster=devnet`);
     } catch (err) {
       console.error(`Round ${round.id}: payout transfer to ${position.wallet} failed, leaving paid:false for retry. Error: ${(err as Error).message}`);
+      failures++;
     }
   }
+  return failures;
+}
+
+// --- Run records (data/runs.json): what the agent did on each run, for the /agent console ---
+
+export interface RunRecord {
+  ts: number;
+  finishedAt: number;
+  trigger: string; // "schedule" | "workflow_dispatch" | "local"
+  runUrl: string | null; // GitHub Actions log for this run
+  categoriesScanned: number;
+  calls: { symbol: string; name: string; label: Label; change24h: number | null }[];
+  opened: number;
+  openSkippedReason: string | null;
+  settled: {
+    roundId: string;
+    symbol: string;
+    name: string;
+    agentLabel: Label;
+    actualChange24hPct: number | null;
+    outcome: Outcome | null;
+    poolLamports: number;
+    stakes: number;
+  }[];
+  payouts: PayoutRecord[];
+  payoutFailures: number;
+  vaultLamports: number | null;
+}
+
+async function appendRun(run: RunRecord): Promise<void> {
+  let runs: RunRecord[] = [];
+  try {
+    const parsed = JSON.parse(await readFile(RUNS_PATH, "utf8")) as { runs?: RunRecord[] };
+    if (Array.isArray(parsed.runs)) runs = parsed.runs;
+  } catch {
+    // first run
+  }
+  runs.push(run);
+  runs = runs.slice(-KEEP_RUNS);
+  await writeFile(RUNS_PATH, JSON.stringify({ runs }, null, 2) + "\n", "utf8");
 }
 
 async function loadLog(): Promise<Log> {
@@ -377,7 +442,15 @@ async function main() {
   }
   const vaultPubkey = vault?.publicKey.toBase58() ?? "UNKNOWN";
 
-  for (const m of markets) {
+  const lastOpenedAt = predictions.rounds.reduce((max, r) => Math.max(max, r.opensAt), 0);
+  const forceOpen = process.env.CRIER_FORCE_OPEN === "1";
+  const shouldOpen = forceOpen || now - lastOpenedAt >= OPEN_EVERY_MS;
+  const openSkippedReason = shouldOpen
+    ? null
+    : `last batch opened ${Math.round((now - lastOpenedAt) / 60000)} min ago; next batch after ${Math.round(OPEN_EVERY_MS / 60000)} min`;
+  const calls: RunRecord["calls"] = [];
+
+  for (const m of shouldOpen ? markets : []) {
     const row = byId.get(m.category);
     if (!row) {
       console.warn(`No CoinGecko category data for "${m.category}" (${m.symbol}), skipping.`);
@@ -402,6 +475,7 @@ async function main() {
     };
     log.entries.push(entry);
     added++;
+    calls.push({ symbol: m.symbol, name: m.name, label, change24h: row.market_cap_change_24h ?? null });
     console.log(`[${m.symbol}] ${label} — ${reasoning}`);
 
     predictions.rounds.push({
@@ -425,22 +499,61 @@ async function main() {
   await saveLog(log);
   console.log(`Appended ${added} call(s). Log now has ${log.entries.length} entries (kept ${KEEP_MS / 86400000} days).`);
 
+  if (!shouldOpen) console.log(`Not opening new rounds: ${openSkippedReason}.`);
+
   let resolvedCount = 0;
+  const settled: RunRecord["settled"] = [];
   for (const round of predictions.rounds) {
     if (!round.resolved && round.resolvesAt <= now) {
       resolveRound(round, byId);
       resolvedCount++;
+      settled.push({
+        roundId: round.id,
+        symbol: round.symbol,
+        name: round.name,
+        agentLabel: round.agentLabel,
+        actualChange24hPct: round.actualChange24hPct,
+        outcome: round.outcome,
+        poolLamports: round.positions.reduce((sum, p) => sum + p.stakeLamports, 0),
+        stakes: round.positions.length,
+      });
       console.log(`Resolved round ${round.id}: outcome=${round.outcome} actualChange24h=${round.actualChange24hPct ?? "n/a"} positions=${round.positions.length}`);
     }
   }
 
+  const payouts: PayoutRecord[] = [];
+  let payoutFailures = 0;
   if (vault) {
-    await sendPendingPayouts(predictions, vault);
+    payoutFailures = await sendPendingPayouts(predictions, vault, payouts);
   } else if (resolvedCount > 0) {
     console.warn("No vault keypair loaded -- skipping payout sends this run; positions left paid:false for a future run.");
   }
 
   await savePredictions(predictions);
+
+  let vaultLamports: number | null = null;
+  if (vaultPubkey !== "UNKNOWN") {
+    try {
+      vaultLamports = await new Connection(DEVNET_RPC, "confirmed").getBalance(new PublicKey(vaultPubkey));
+    } catch {
+      // balance is informational only
+    }
+  }
+  const { GITHUB_SERVER_URL, GITHUB_REPOSITORY, GITHUB_RUN_ID, GITHUB_EVENT_NAME } = process.env;
+  await appendRun({
+    ts: now,
+    finishedAt: Date.now(),
+    trigger: GITHUB_EVENT_NAME ?? "local",
+    runUrl: GITHUB_RUN_ID ? `${GITHUB_SERVER_URL ?? "https://github.com"}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}` : null,
+    categoriesScanned: rows.length,
+    calls,
+    opened: calls.length,
+    openSkippedReason,
+    settled,
+    payouts,
+    payoutFailures,
+    vaultLamports,
+  });
   console.log(`Predictions market: ${added} new round(s) opened, ${resolvedCount} round(s) resolved this run. Total rounds: ${predictions.rounds.length}.`);
 }
 

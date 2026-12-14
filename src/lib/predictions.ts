@@ -32,6 +32,8 @@ export interface Position {
   paid: boolean;
   payoutTxSig: string | null;
   payoutLamports: number | null;
+  /** Set when the stake was placed by an AI agent through the API (see /connect). */
+  agent?: string;
 }
 
 export interface Round {

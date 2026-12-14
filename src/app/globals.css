@@ -76,7 +76,30 @@ body {
   }
 }
 
+/* "Agent is alive" dot on the agent log + home strip. */
+.crier-pulse {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 9999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 0 var(--accent);
+  animation: crier-ping 2s ease-out infinite;
+}
+
+@keyframes crier-ping {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .crier-pulse {
+    animation: none;
+  }
   .crier-cursor {
     animation: none;
     opacity: 1;

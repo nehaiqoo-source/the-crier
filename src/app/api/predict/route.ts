@@ -37,6 +37,7 @@ interface PostBody {
   side?: unknown;
   stakeLamports?: unknown;
   txSig?: unknown;
+  agent?: unknown;
 }
 
 function badRequest(message: string) {
@@ -57,7 +58,16 @@ export async function POST(req: Request) {
     return badRequest("Request body must be JSON.");
   }
 
-  const { roundId, wallet, side, stakeLamports, txSig } = body;
+  const { roundId, wallet, side, stakeLamports, txSig, agent } = body;
+
+  // Optional: AI agents staking through the API name themselves (shown as a badge).
+  let agentName: string | undefined;
+  if (agent !== undefined && agent !== null && agent !== "") {
+    if (typeof agent !== "string" || !/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,31}$/.test(agent.trim())) {
+      return badRequest("agent must be 1-32 characters: letters, numbers, space, dot, dash or underscore.");
+    }
+    agentName = agent.trim();
+  }
 
   if (typeof roundId !== "string" || !roundId) return badRequest("roundId is required.");
   if (typeof txSig !== "string" || !txSig) return badRequest("txSig is required.");
@@ -115,6 +125,7 @@ export async function POST(req: Request) {
     paid: false,
     payoutTxSig: null,
     payoutLamports: null,
+    ...(agentName ? { agent: agentName } : {}),
   };
 
   try {

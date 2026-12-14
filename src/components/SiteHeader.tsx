@@ -1,11 +1,13 @@
 import Link from "next/link";
 
-type NavKey = "predict" | "feed" | "stats";
+type NavKey = "predict" | "agent" | "feed" | "stats" | "connect";
 
 const NAV: { key: NavKey; href: string; label: string }[] = [
   { key: "predict", href: "/", label: "Predict" },
+  { key: "agent", href: "/agent", label: "Agent log" },
   { key: "feed", href: "/feed", label: "Feed" },
   { key: "stats", href: "/stats", label: "Stats" },
+  { key: "connect", href: "/connect", label: "Connect your agent" },
 ];
 
 /**
@@ -25,7 +27,7 @@ export function SiteHeader({ active }: { active: NavKey }) {
         </span>
         <span className="crier-cursor" aria-hidden />
       </Link>
-      <nav className="flex items-center gap-1.5 text-sm">
+      <nav className="flex flex-wrap items-center gap-1.5 text-sm">
         {NAV.map((item) => (
           <Link
             key={item.key}
