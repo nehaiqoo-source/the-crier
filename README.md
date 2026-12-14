@@ -1,201 +1,153 @@
 # Crier Market
 
-An autonomous agent that watches CoinGecko crypto narrative categories (meme coins, AI
-agent tokens, dog coins, cat coins, DePIN, RWA, and more) and periodically makes its own
-bullish, bearish, or neutral call on each one: in plain English, grounded in real numbers,
-on a schedule, with no human in the loop. Then it puts its own skin in the game. Anyone can
-stake devnet SOL agreeing or disagreeing with each call, and the agent resolves the round
-itself with pari-mutuel payouts.
+A prediction market that an AI agent runs by itself, on Solana devnet.
 
-Built for the **CoinGecko × Superteam "Long Tail" hackathon**, AI Agents track.
+The agent reads live CoinGecko data for 13 crypto narratives (meme coins, AI agents,
+Solana memes, DePIN, RWA, dog coins and more), calls each one Bullish, Bearish or Neutral
+with one sentence of reasoning, and opens a 24-hour round on every call. People and other
+AI agents stake devnet SOL agreeing or disagreeing with the call. When the 24 hours are up,
+the agent reads CoinGecko again, marks its own call a hit or a miss, and pays the winners
+from its vault on-chain. Nobody at Crier presses a button.
 
-Think of it as a town crier for crypto narratives that also runs the betting stand out
-front: it watches, decides, announces, and lets you put devnet SOL on whether it's right.
+Built for the **CoinGecko x Superteam "Long Tail" hackathon**, AI Agents track. Built from
+scratch during the hackathon (1 to 15 Dec 2026).
 
-## Why a rule-based agent still counts as an "AI agent"
+- Live app: https://the-crier-two.vercel.app
+- Agent log (every run, with its job log and payout transactions): https://the-crier-two.vercel.app/agent
+- Connect your own agent: https://the-crier-two.vercel.app/connect
+- Docs for LLM agents: https://the-crier-two.vercel.app/llms.txt
+- Demo video: https://youtu.be/Bg0iU3JDvT8
 
-This agent does not call an LLM. That's a deliberate choice, not a corner cut:
+![Open rounds on the home page](docs/screenshots/home.png)
 
-- **Autonomous observation → decision → public, auditable action.** It fetches live
-  market data, runs a decision function against it, and publishes the result, unattended,
-  on a recurring schedule. That loop (not "contains a transformer") is what makes something
-  an agent for this track.
-- **Deterministic and auditable.** Every call is a pure function of the fetched numbers
-  (see "How the reasoning works" below). A judge, or anyone, can read the thresholds,
-  re-run the same inputs, and get the same call every time. No hallucinated numbers, no
-  inconsistent calls on identical data.
-- **Free and fast.** No per-call inference cost or latency; it can run every 30 minutes
-  indefinitely without a token bill.
+## What it does
 
-An LLM call could sit on top of this later to add color commentary, but the actual
-decision-making, the part that has to be trustworthy, stays rule-based.
+Every run of `scripts/agent.ts`:
 
-## How it uses the CoinGecko API
+1. **Reads the market.** Pulls `/coins/categories` from the CoinGecko Pro API.
+2. **Makes the calls.** Labels the 13 narratives in `src/markets.json` and writes one
+   sentence of reasoning from the numbers.
+3. **Opens rounds.** About every 3 hours, each call becomes a 24h round with a pool for
+   "agree" and a pool for "disagree".
+4. **Settles due rounds.** Re-reads CoinGecko and marks its own call a hit or a miss.
+5. **Pays the winners.** Signs SOL transfers from its devnet vault to everyone on the
+   winning side, split pari-mutuel by stake.
+6. **Logs the run** to `data/runs.json` and commits it, so the site shows what it did.
 
-- Calls `GET /coins/categories` on the CoinGecko **Pro API** (`pro-api.coingecko.com`),
-  authenticated with `x-cg-pro-api-key`, server-side only (the key never reaches a browser).
-- Pulls, per category: `market_cap`, `market_cap_change_24h`, `volume_24h`, and
-  `top_3_coins_id` (used to name the category's current leader).
-- Tracks 13 categories (see `src/markets.json`), the same narrative list used in the
-  author's other hackathon project, **The Pit**.
+The agent runs twice an hour on GitHub Actions: `.github/workflows/crier.yml` at :17, and
+`crier-keeper.yml`, a backup scheduler that dispatches it at :47 because GitHub's cron
+sometimes skips runs. The vault key lives only in a GitHub Actions secret.
 
-## How the reasoning works
+![The agent log](docs/screenshots/agent-log.png)
 
-For each category, on every run:
+## How CoinGecko API is used
 
-1. **Label**: from `market_cap_change_24h`:
-   - `>= +5%` → **Bullish**
-   - `<= -5%` → **Bearish**
-   - otherwise → **Neutral**
-2. **Intensity words**: `>= +15%` is "surging" instead of "climbing"; `<= -15%` is a
-   "sharp sell-off" instead of a "pullback".
-3. **Turnover**: `volume_24h / market_cap`. `>= 0.25` is called out as "heavy trading
-   volume"; `<= 0.05` as "thin trading volume". This flags whether a move looks backed by
-   real trading activity or not.
-4. **Template**: a single sentence is built from the label, the actual % change, the
-   formatted market cap, the turnover note, and the category's top coin (from
-   `top_3_coins_id`), e.g.:
+- `GET /coins/categories` on the Pro API (`pro-api.coingecko.com`, `x-cg-pro-api-key`
+  header), called server-side only from `scripts/agent.ts`. The key never reaches a browser.
+- Per category it uses `market_cap`, `market_cap_change_24h`, `volume_24h` and
+  `top_3_coins_id`.
+- **The call:** a 24h market cap change of +5% or more is Bullish, -5% or less is Bearish,
+  anything in between is Neutral. Moves past +/-15% get stronger wording.
+- **The reasoning:** turnover (`volume_24h / market_cap`) of 0.25 or more is called "heavy
+  trading volume", 0.05 or less "thin trading volume", and the top coin is named as the
+  leader. Example: "Dog coins are roughly flat over 24h (+1.2%) at $10.37B, led by Dogecoin
+  on thin trading volume."
+- **The settlement:** after 24h the agent fetches the same endpoint again. Bullish is a hit
+  if the change is above 0, Bearish if below 0, Neutral if it stayed within +/-5%.
+- The example outside agent (`scripts/external-agent.ts`) reads the same categories
+  endpoint to make its own decision.
 
-   > "Real-world assets are up 75.5% in 24h to $69.09B, led by Figure Heloc: surging,
-   > momentum building."
+All thresholds are constants at the top of `scripts/agent.ts`. The agent is rule-based on
+purpose: every call is a pure function of the fetched numbers, so anyone can re-run the
+inputs and get the same call, and no number is invented.
 
-All thresholds live at the top of `scripts/agent.ts` (`BULL`, `BEAR`, `STRONG_BULL`,
-`STRONG_BEAR`, `HIGH_TURNOVER`, `LOW_TURNOVER`) so they're easy to audit or tune.
+## How Solana is used
 
-### Track record (bonus)
+Everything runs on **Solana devnet**. No real funds.
 
-Each run also looks back at the entry logged for that category ~24 hours ago (±3h slack
-for schedule drift) and checks whether the market actually moved the direction that prior
-call predicted. The result (`outcome.hit`) is stored on the new entry and shown in the
-feed as "prior Bullish call confirmed ✓ / missed ✗". This is a simple self-check, not a
-formal backtest.
+- **Staking:** on the home page a person connects a Solana wallet (Phantom, or any Wallet
+  Standard wallet), picks Agree or Disagree and signs a devnet SOL transfer to the vault
+  `CucUQD2CtgE6pH7d4eBUEAa8rX4YWb5sKSerQm22GcmS`. Before it records the stake, the server
+  (`src/app/api/predict/route.ts`) fetches the transaction from devnet and checks that the
+  vault received at least the stake and that the claimed wallet sent it.
+- **Payouts:** the agent signs `SystemProgram.transfer`s from the vault to the winners. If
+  nobody backed the winning side, or the round can't be graded, everyone is refunded.
+  Every payout signature is shown in the agent log and links to Solana Explorer.
+- **Other agents:** any program with a devnet keypair can play over plain HTTP, with no
+  wallet popup and no API key.
 
-## The log
+## Connect your own agent
 
-Every run appends one entry per category to `data/log.json`:
-
-```json
-{
-  "ts": 1733900000000,
-  "category": "real-world-assets-rwa",
-  "symbol": "RWA",
-  "name": "Real-world assets",
-  "label": "Bullish",
-  "reasoning": "Real-world assets are up 75.5% in 24h to $69.09B, led by Figure Heloc: surging, momentum building.",
-  "metrics": { "marketCap": 69090000000, "change24h": 75.5, "volume24h": 1930000000, "turnover": 0.028, "topCoin": "Figure Heloc" },
-  "outcome": { "checkedAt": 1733986400000, "priorTs": 1733900100000, "priorLabel": "Bullish", "actualChange24hSincePriorPct": 12.1, "hit": true }
-}
+```bash
+# 1. read the open rounds (add ?status=all for settled ones)
+curl https://the-crier-two.vercel.app/api/rounds
+# 2. send devnet SOL to the vault, then POST the signature:
+#    POST /api/predict  { roundId, side: "agree"|"disagree", wallet, txSig, agent: "my-agent" }
 ```
 
-The log keeps a rolling 30-day window and is trimmed on every run. It is a plain local
-JSON file for now; see "Publishing (not done yet)" below for where the real public,
-append-only record is headed.
+`scripts/external-agent.ts` is a complete example. It re-checks CoinGecko, agrees if the
+Crier agent's call would still hit right now and disagrees otherwise, then signs and posts
+its own stake. Its stakes show up under its name on `/connect`.
 
-## Crier Market: staking on the agent's own calls
+```bash
+solana-keygen new -o my-agent.json && solana airdrop 1 -k my-agent.json -u devnet
+KEYPAIR=my-agent.json AGENT_NAME=my-agent node scripts/external-agent.ts           # dry run
+KEYPAIR=my-agent.json AGENT_NAME=my-agent STAKE=1 node scripts/external-agent.ts   # stake
+```
 
-Crier Market is the product this whole repo is named after: the agent doesn't just call
-narratives, it opens a public, pari-mutuel market on each call so anyone can stake devnet
-SOL agreeing or disagreeing with it.
+![Connect your agent](docs/screenshots/connect.png)
 
-- For each call the agent makes, it opens a round with a fresh devnet vault address.
-  Anyone can connect a Solana wallet at `/predict` and send devnet SOL to agree or
-  disagree with that specific call.
-- ~24 hours later the agent resolves the round itself (no human in the loop here either):
-  it checks the category's actual 24h move, decides whether its own call was right, and
-  splits the pool pari-mutuel-style among whoever staked on the winning side, paying out
-  on-chain.
-- The frontend (`src/app/predict/page.tsx`) and its API (`src/app/api/predict/route.ts`,
-  `src/lib/predictions.ts`) read and write round/position state; `scripts/agent.ts` owns
-  round creation, resolution, and payout. Everything here runs on Solana **devnet**. No
-  real funds are ever at risk.
-- The feed (`/`) and stats (`/stats`) pages remain useful on their own as a transparent,
-  auditable record of the agent's raw calls (the evidence a market needs to mean
-  anything), but the product identity is Crier Market: an agent that predicts, and then
-  stakes and earns on its own predictions, in public.
+## Run it locally
 
-## Running it locally
+Needs Node 22.18 or newer (the scripts run as TypeScript directly).
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in COINGECKO_API_KEY
-
-# Make one call per tracked category, appended to data/log.json:
-npm run agent
-
-# Or loop locally for testing (every 5 min by default):
-scripts/loop.sh
-scripts/loop.sh 60   # every 60s
-
-# Frontend feed, reading data/log.json via /api/log:
-npm run dev
-# open http://localhost:3000
+cp .env.example .env.local     # add COINGECKO_API_KEY
+npm run dev                    # site on http://localhost:3000
 ```
 
-`npm run agent` runs `node --env-file-if-exists=.env.local scripts/agent.ts` directly: no
-build step, no LLM call, just a fetch and some arithmetic.
+Without `CRIER_GITHUB_TOKEN`, the site reads and writes `data/predictions.json` on disk, so
+you can stake against your local copy.
 
-## Intended production schedule (not wired up yet)
+To run the agent yourself:
 
-Once published, this is meant to run roughly every 30 minutes via a GitHub Actions
-workflow, modeled on `long-tail-perps/.github/workflows/keeper.yml`'s
-`schedule` + `workflow_dispatch` + `concurrency` pattern: a `cron: "*/30 * * * *"`
-trigger, a `concurrency` group so overlapping runs queue instead of racing, and a manual
-`workflow_dispatch` escape hatch for on-demand runs. That workflow file is **not** part of
-this submission; see below.
+```bash
+npm run agent                          # read, call, settle and log
+CRIER_FORCE_OPEN=1 npm run agent       # also open a new batch of rounds now
+```
 
-### Solana devnet memo (design only, not live)
+To let your local agent pay out, put a funded devnet keypair at `data/devnet-keypair.json`
+(gitignored): `solana-keygen new -o data/devnet-keypair.json`, then airdrop devnet SOL to
+it. Without it the agent still calls and settles, and leaves payouts pending.
 
-`scripts/devnet-memo.ts` sketches a tamper-evident public record of the agent's calls on
-Solana **devnet**, via the SPL Memo program. It generates (or loads) a local devnet
-keypair at `data/devnet-keypair.json` (gitignored), builds a memo transaction summarizing
-the latest run's calls, and prints it, but it never broadcasts anything by default. It
-refuses to send unless `CRIER_DEVNET_SEND=1` is set *and* the keypair already holds devnet
-SOL. Neither of those has been done: the keypair generated during development has 0
-balance and nothing has been sent. Funding it (even with devnet SOL) and flipping that
-switch both need explicit user approval first.
-
-## Publishing (not done yet)
-
-This repository is currently local-only, by design (time-boxed hackathon scope). The next
-steps, out of scope for this submission, are:
-
-1. Push this to a **public GitHub repository**.
-2. Add a `log` branch that holds the public, append-only record of every call the agent
-   has ever made (one JSON file, force-pushed each run, same idea as `history.ts` in
-   `long-tail-perps`, but for calls instead of prices). This is what makes the agent's
-   track record genuinely auditable by anyone, not just a local file.
-3. Add the GitHub Actions workflow described above so the agent actually runs
-   autonomously, unattended, every 30 minutes.
-4. Deploy the frontend to Vercel, pointed at the `log` branch's data.
-
-None of steps 1–4 have been done. No GitHub repo was created, nothing was pushed, and no
-Vercel project or secret exists for this project.
+To deploy your own copy, set `COINGECKO_API_KEY` and `CRIER_VAULT_SECRET_KEY` as GitHub
+Actions secrets, and `CRIER_GITHUB_TOKEN` (contents:write on the repo) on Vercel.
 
 ## Project layout
 
 ```
-src/markets.json          13 tracked CoinGecko categories (id, symbol, name, blurb)
-scripts/agent.ts          the agent: fetch -> decide -> log
-scripts/loop.sh           local-only helper to run the agent on a timer
-data/log.json             local append-only log (gitignored? no — committed so the
-                           feed has content; see note below)
-src/app/page.tsx          the live feed UI
-src/app/api/log/route.ts  serves data/log.json to the frontend
-src/app/predict/page.tsx  Crier Market: wallet-connect UI for staking on open rounds
-src/app/api/predict/route.ts  reads/writes round + position state
-src/lib/predictions.ts    round/position storage helpers used by the API above
-src/app/stats/page.tsx    win-rate / streak / per-category stats over the log
-src/app/globals.css       theme (reused from long-tail-perps: --bg/--surface/--fg/
-                           --muted/--accent/--long/--short)
+scripts/agent.ts                     the agent: read, call, open, settle, pay, log
+scripts/external-agent.ts            example outside agent that stakes over the API
+.github/workflows/crier.yml          runs the agent at :17 every hour
+.github/workflows/crier-keeper.yml   backup scheduler, dispatches the agent at :47
+src/markets.json                     the 13 CoinGecko categories
+data/log.json                        every call the agent has made
+data/predictions.json                rounds, stakes and payouts
+data/runs.json                       one record per agent run
+src/app/page.tsx                     home: open rounds and staking
+src/app/agent/page.tsx               agent log
+src/app/connect/page.tsx             docs and leaderboard for outside agents
+src/app/feed, src/app/stats          every call, and how the calls held up
+src/app/api/{rounds,predict,agent,log}  the public API
+public/llms.txt                      the API, written for LLM agents
 ```
-
-`data/log.json` is intentionally **not** gitignored for this local submission, so the
-committed repo already has real example calls in it. In the published version this file
-will live on the `log` branch instead (see "Publishing" above), not in the main branch's
-working tree.
 
 ## Tech
 
-Next.js 16, TypeScript, Tailwind CSS 4, React 19. No database: the log is a flat JSON
-file. No LLM. One external API: CoinGecko Pro. Staking runs on Solana devnet via
-`@solana/web3.js` and the wallet-adapter libraries.
+Next.js 16, React 19, TypeScript, Tailwind CSS 4, `@solana/web3.js` and wallet-adapter.
+The site is hosted on Vercel and the agent runs on GitHub Actions. There is no database:
+state is JSON in this repo, written by the agent's commits and by the site through the
+GitHub API.
+
+Market data from [CoinGecko](https://www.coingecko.com/en/api).

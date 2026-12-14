@@ -21,6 +21,19 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className={`${sans.variable} ${mono.variable} antialiased`}>
         <SolanaProvider>{children}</SolanaProvider>
+        <footer className="mx-auto max-w-5xl px-4 pb-8 pt-4 text-xs" style={{ color: "var(--muted)" }}>
+          Market data from{" "}
+          <a
+            href="https://www.coingecko.com/en/api"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline underline-offset-2 hover:opacity-80"
+            style={{ color: "var(--fg)" }}
+          >
+            CoinGecko
+          </a>
+          . Stakes and payouts run on Solana devnet, with no real funds.
+        </footer>
       </body>
     </html>
   );
