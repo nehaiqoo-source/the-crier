@@ -664,7 +664,19 @@
       "outcome": null,
       "actualChange24hPct": null,
       "vaultPubkey": "CucUQD2CtgE6pH7d4eBUEAa8rX4YWb5sKSerQm22GcmS",
-      "positions": []
+      "positions": [
+        {
+          "wallet": "7oWKyoo8q44Y4AnvwSRRVjaZxQvBayjskkhzSJdGrB68",
+          "side": "agree",
+          "stakeLamports": 10000000,
+          "txSig": "9WEQUXD456Dq335WiaENkKfD47iK16JXJN1FTz4bRX4uKDZgv5jBrZVAkfoJxkJNJ7ezNuWkdDHcwAjzYFQdwni",
+          "placedAt": 1797236435007,
+          "paid": false,
+          "payoutTxSig": null,
+          "payoutLamports": null,
+          "agent": "second-opinion"
+        }
+      ]
     },
     {
       "id": "depin-1797236192101",
