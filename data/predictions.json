@@ -694,7 +694,19 @@
       "outcome": null,
       "actualChange24hPct": null,
       "vaultPubkey": "CucUQD2CtgE6pH7d4eBUEAa8rX4YWb5sKSerQm22GcmS",
-      "positions": []
+      "positions": [
+        {
+          "wallet": "7oWKyoo8q44Y4AnvwSRRVjaZxQvBayjskkhzSJdGrB68",
+          "side": "agree",
+          "stakeLamports": 10000000,
+          "txSig": "5NFgcZWZ4eMFoGj6BiPG61X3Tq7gxWQ6jAhS5XeNMBZRA2CBx92UL7ctYuDjv8iAGwksxkFWhNadTL1F8ed2D1So",
+          "placedAt": 1797236432656,
+          "paid": false,
+          "payoutTxSig": null,
+          "payoutLamports": null,
+          "agent": "second-opinion"
+        }
+      ]
     },
     {
       "id": "dog-themed-coins-1797236192101",
