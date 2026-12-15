@@ -3938,6 +3938,292 @@
         "actualChange24hSincePriorPct": -3.986380440139671,
         "hit": true
       }
+    },
+    {
+      "ts": 1797324445080,
+      "category": "meme-token",
+      "symbol": "MEME",
+      "name": "Meme coins",
+      "label": "Neutral",
+      "reasoning": "Meme coins are roughly flat over 24h (-4.1%) at $16.46B, led by Dogecoin. The narrative is treading water.",
+      "metrics": {
+        "marketCap": 16460505789.66081,
+        "change24h": -4.106309144616984,
+        "volume24h": 1411551263.1939478,
+        "turnover": 0.0857538207653724,
+        "topCoin": "Dogecoin"
+      },
+      "outcome": {
+        "checkedAt": 1797324445080,
+        "priorTs": 1797236192101,
+        "priorLabel": "Neutral",
+        "actualChange24hSincePriorPct": -4.106309144616984,
+        "hit": true
+      }
+    },
+    {
+      "ts": 1797324445080,
+      "category": "artificial-intelligence",
+      "symbol": "AI",
+      "name": "Artificial Intelligence",
+      "label": "Bearish",
+      "reasoning": "Artificial Intelligence are down 6.2% in 24h to $13.91B, led by Near: a pullback.",
+      "metrics": {
+        "marketCap": 13909471228.312199,
+        "change24h": -6.172942612734152,
+        "volume24h": 1288496966.995951,
+        "turnover": 0.0926345039179681,
+        "topCoin": "Near"
+      },
+      "outcome": {
+        "checkedAt": 1797324445080,
+        "priorTs": 1797236192101,
+        "priorLabel": "Neutral",
+        "actualChange24hSincePriorPct": -6.172942612734152,
+        "hit": false
+      }
+    },
+    {
+      "ts": 1797324445080,
+      "category": "ai-agents",
+      "symbol": "AGENTS",
+      "name": "AI Agents",
+      "label": "Bearish",
+      "reasoning": "AI Agents are down 7.0% in 24h to $2.22B, led by Venice Token: a pullback.",
+      "metrics": {
+        "marketCap": 2215090348.9318833,
+        "change24h": -6.974235791603441,
+        "volume24h": 205597052.03018203,
+        "turnover": 0.09281655356826458,
+        "topCoin": "Venice Token"
+      },
+      "outcome": {
+        "checkedAt": 1797324445080,
+        "priorTs": 1797236192101,
+        "priorLabel": "Neutral",
+        "actualChange24hSincePriorPct": -6.974235791603441,
+        "hit": false
+      }
+    },
+    {
+      "ts": 1797324445080,
+      "category": "solana-meme-coins",
+      "symbol": "SOLMEME",
+      "name": "Solana memes",
+      "label": "Bearish",
+      "reasoning": "Solana memes are down 5.3% in 24h to $1.55B, led by Official Trump: a pullback.",
+      "metrics": {
+        "marketCap": 1551772762.759151,
+        "change24h": -5.258618972488655,
+        "volume24h": 383064832.2319219,
+        "turnover": 0.24685626750582232,
+        "topCoin": "Official Trump"
+      },
+      "outcome": {
+        "checkedAt": 1797324445080,
+        "priorTs": 1797236192101,
+        "priorLabel": "Neutral",
+        "actualChange24hSincePriorPct": -5.258618972488655,
+        "hit": false
+      }
+    },
+    {
+      "ts": 1797324445080,
+      "category": "depin",
+      "symbol": "DEPIN",
+      "name": "DePIN",
+      "label": "Neutral",
+      "reasoning": "DePIN are roughly flat over 24h (-4.4%) at $6.11B, led by Bittensor. The narrative is treading water.",
+      "metrics": {
+        "marketCap": 6107427492.122434,
+        "change24h": -4.376474476200091,
+        "volume24h": 421238981.58359486,
+        "turnover": 0.06897158945021012,
+        "topCoin": "Bittensor"
+      },
+      "outcome": {
+        "checkedAt": 1797324445080,
+        "priorTs": 1797236192101,
+        "priorLabel": "Neutral",
+        "actualChange24hSincePriorPct": -4.376474476200091,
+        "hit": true
+      }
+    },
+    {
+      "ts": 1797324445080,
+      "category": "real-world-assets-rwa",
+      "symbol": "RWA",
+      "name": "Real-world assets",
+      "label": "Bullish",
+      "reasoning": "Real-world assets are up 69.4% in 24h to $67.25B, led by Figure Heloc: surging, momentum building.",
+      "metrics": {
+        "marketCap": 67247158742.97267,
+        "change24h": 69.37390576356263,
+        "volume24h": 2616167329.0332203,
+        "turnover": 0.03890376006862312,
+        "topCoin": "Figure Heloc"
+      },
+      "outcome": {
+        "checkedAt": 1797324445080,
+        "priorTs": 1797236192101,
+        "priorLabel": "Bearish",
+        "actualChange24hSincePriorPct": 69.37390576356263,
+        "hit": false
+      }
+    },
+    {
+      "ts": 1797324445080,
+      "category": "dog-themed-coins",
+      "symbol": "DOGS",
+      "name": "Dog coins",
+      "label": "Bearish",
+      "reasoning": "Dog coins are down 6.2% in 24h to $9.62B, led by Dogecoin: a pullback.",
+      "metrics": {
+        "marketCap": 9621437012.51128,
+        "change24h": -6.173242099451144,
+        "volume24h": 646613565.8616662,
+        "turnover": 0.06720550838932264,
+        "topCoin": "Dogecoin"
+      },
+      "outcome": {
+        "checkedAt": 1797324445080,
+        "priorTs": 1797236192101,
+        "priorLabel": "Neutral",
+        "actualChange24hSincePriorPct": -6.173242099451144,
+        "hit": false
+      }
+    },
+    {
+      "ts": 1797324445080,
+      "category": "cat-themed-coins",
+      "symbol": "CATS",
+      "name": "Cat coins",
+      "label": "Bearish",
+      "reasoning": "Cat coins are down 7.7% in 24h to $301.2M, led by Cash Cat: a pullback.",
+      "metrics": {
+        "marketCap": 301213716.68175554,
+        "change24h": -7.70578791692709,
+        "volume24h": 34411362.12876039,
+        "turnover": 0.11424234761897442,
+        "topCoin": "Cash Cat"
+      },
+      "outcome": {
+        "checkedAt": 1797324445080,
+        "priorTs": 1797236192101,
+        "priorLabel": "Neutral",
+        "actualChange24hSincePriorPct": -7.70578791692709,
+        "hit": false
+      }
+    },
+    {
+      "ts": 1797324445080,
+      "category": "frog-themed-coins",
+      "symbol": "FROGS",
+      "name": "Frog coins",
+      "label": "Neutral",
+      "reasoning": "Frog coins are roughly flat over 24h (-4.0%) at $1.87B, led by Pepe. The narrative is treading water.",
+      "metrics": {
+        "marketCap": 1872994145.0490694,
+        "change24h": -4.005536443680601,
+        "volume24h": 234435261.38901842,
+        "turnover": 0.12516604069943668,
+        "topCoin": "Pepe"
+      },
+      "outcome": {
+        "checkedAt": 1797324445080,
+        "priorTs": 1797236192101,
+        "priorLabel": "Neutral",
+        "actualChange24hSincePriorPct": -4.005536443680601,
+        "hit": true
+      }
+    },
+    {
+      "ts": 1797324445080,
+      "category": "pump-fun",
+      "symbol": "PUMP",
+      "name": "Pump.fun coins",
+      "label": "Bearish",
+      "reasoning": "Pump.fun coins are down 5.1% in 24h to $631.3M, led by Fartcoin: a pullback.",
+      "metrics": {
+        "marketCap": 631340699.3484392,
+        "change24h": -5.067952258138288,
+        "volume24h": 102700694.21109433,
+        "turnover": 0.1626707961597981,
+        "topCoin": "Fartcoin"
+      },
+      "outcome": {
+        "checkedAt": 1797324445080,
+        "priorTs": 1797236192101,
+        "priorLabel": "Neutral",
+        "actualChange24hSincePriorPct": -5.067952258138288,
+        "hit": false
+      }
+    },
+    {
+      "ts": 1797324445080,
+      "category": "prediction-markets",
+      "symbol": "PREDICT",
+      "name": "Prediction markets",
+      "label": "Neutral",
+      "reasoning": "Prediction markets are roughly flat over 24h (+0.6%) at $1.39B, led by Rain on thin trading volume. The narrative is treading water.",
+      "metrics": {
+        "marketCap": 1391603622.274793,
+        "change24h": 0.5930861678227906,
+        "volume24h": 35905518.78020596,
+        "turnover": 0.02580154162110673,
+        "topCoin": "Rain"
+      },
+      "outcome": {
+        "checkedAt": 1797324445080,
+        "priorTs": 1797236192101,
+        "priorLabel": "Neutral",
+        "actualChange24hSincePriorPct": 0.5930861678227906,
+        "hit": true
+      }
+    },
+    {
+      "ts": 1797324445080,
+      "category": "privacy-coins",
+      "symbol": "PRIVACY",
+      "name": "Privacy coins",
+      "label": "Bearish",
+      "reasoning": "Privacy coins are down 7.0% in 24h to $17.71B, led by Zcash: a pullback.",
+      "metrics": {
+        "marketCap": 17705100085.05214,
+        "change24h": -7.020280356706937,
+        "volume24h": 801989170.5015724,
+        "turnover": 0.04529707071120522,
+        "topCoin": "Zcash"
+      },
+      "outcome": {
+        "checkedAt": 1797324445080,
+        "priorTs": 1797236192101,
+        "priorLabel": "Neutral",
+        "actualChange24hSincePriorPct": -7.020280356706937,
+        "hit": false
+      }
+    },
+    {
+      "ts": 1797324445080,
+      "category": "gaming",
+      "symbol": "GAMING",
+      "name": "Crypto gaming",
+      "label": "Bearish",
+      "reasoning": "Crypto gaming are down 5.5% in 24h to $2.33B, led by Beam 2: a pullback.",
+      "metrics": {
+        "marketCap": 2331620244.224699,
+        "change24h": -5.531029664754912,
+        "volume24h": 247033288.1568906,
+        "turnover": 0.10594919510103719,
+        "topCoin": "Beam 2"
+      },
+      "outcome": {
+        "checkedAt": 1797324445080,
+        "priorTs": 1797236192101,
+        "priorLabel": "Neutral",
+        "actualChange24hSincePriorPct": -5.531029664754912,
+        "hit": false
+      }
     }
   ]
 }
