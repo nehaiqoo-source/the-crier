@@ -10193,6 +10193,230 @@
       "payouts": [],
       "payoutFailures": 0,
       "vaultLamports": 5069940000
+    },
+    {
+      "ts": 1797659253734,
+      "finishedAt": 1797659253983,
+      "trigger": "keeper",
+      "runUrl": "https://github.com/nehaiqoo-source/the-crier/actions/runs/50450693987",
+      "categoriesScanned": 787,
+      "calls": [
+        {
+          "symbol": "MEME",
+          "name": "Meme coins",
+          "label": "Bullish",
+          "change24h": 7.044937370863595
+        },
+        {
+          "symbol": "AI",
+          "name": "Artificial Intelligence",
+          "label": "Bullish",
+          "change24h": 5.413465865596039
+        },
+        {
+          "symbol": "AGENTS",
+          "name": "AI Agents",
+          "label": "Bullish",
+          "change24h": 7.078641599026203
+        },
+        {
+          "symbol": "SOLMEME",
+          "name": "Solana memes",
+          "label": "Bullish",
+          "change24h": 5.111707109559242
+        },
+        {
+          "symbol": "DEPIN",
+          "name": "DePIN",
+          "label": "Bullish",
+          "change24h": 5.060160780232051
+        },
+        {
+          "symbol": "RWA",
+          "name": "Real-world assets",
+          "label": "Neutral",
+          "change24h": 2.70472082880776
+        },
+        {
+          "symbol": "DOGS",
+          "name": "Dog coins",
+          "label": "Bullish",
+          "change24h": 7.265345669710473
+        },
+        {
+          "symbol": "CATS",
+          "name": "Cat coins",
+          "label": "Bullish",
+          "change24h": 6.757047679717601
+        },
+        {
+          "symbol": "FROGS",
+          "name": "Frog coins",
+          "label": "Bullish",
+          "change24h": 7.7454187086052215
+        },
+        {
+          "symbol": "PUMP",
+          "name": "Pump.fun coins",
+          "label": "Bullish",
+          "change24h": 6.420362656939388
+        },
+        {
+          "symbol": "PREDICT",
+          "name": "Prediction markets",
+          "label": "Neutral",
+          "change24h": -2.252570817238089
+        },
+        {
+          "symbol": "PRIVACY",
+          "name": "Privacy coins",
+          "label": "Neutral",
+          "change24h": 4.27819919735926
+        },
+        {
+          "symbol": "GAMING",
+          "name": "Crypto gaming",
+          "label": "Neutral",
+          "change24h": 3.3002837458307455
+        }
+      ],
+      "opened": 13,
+      "openSkippedReason": null,
+      "settled": [
+        {
+          "roundId": "meme-token-1797572849512",
+          "symbol": "MEME",
+          "name": "Meme coins",
+          "agentLabel": "Neutral",
+          "actualChange24hPct": 7.044937370863595,
+          "outcome": "miss",
+          "poolLamports": 0,
+          "stakes": 0
+        },
+        {
+          "roundId": "artificial-intelligence-1797572849512",
+          "symbol": "AI",
+          "name": "Artificial Intelligence",
+          "agentLabel": "Neutral",
+          "actualChange24hPct": 5.413465865596039,
+          "outcome": "miss",
+          "poolLamports": 0,
+          "stakes": 0
+        },
+        {
+          "roundId": "ai-agents-1797572849512",
+          "symbol": "AGENTS",
+          "name": "AI Agents",
+          "agentLabel": "Neutral",
+          "actualChange24hPct": 7.078641599026203,
+          "outcome": "miss",
+          "poolLamports": 0,
+          "stakes": 0
+        },
+        {
+          "roundId": "solana-meme-coins-1797572849512",
+          "symbol": "SOLMEME",
+          "name": "Solana memes",
+          "agentLabel": "Neutral",
+          "actualChange24hPct": 5.111707109559242,
+          "outcome": "miss",
+          "poolLamports": 0,
+          "stakes": 0
+        },
+        {
+          "roundId": "depin-1797572849512",
+          "symbol": "DEPIN",
+          "name": "DePIN",
+          "agentLabel": "Neutral",
+          "actualChange24hPct": 5.060160780232051,
+          "outcome": "miss",
+          "poolLamports": 0,
+          "stakes": 0
+        },
+        {
+          "roundId": "real-world-assets-rwa-1797572849512",
+          "symbol": "RWA",
+          "name": "Real-world assets",
+          "agentLabel": "Neutral",
+          "actualChange24hPct": 2.70472082880776,
+          "outcome": "hit",
+          "poolLamports": 0,
+          "stakes": 0
+        },
+        {
+          "roundId": "dog-themed-coins-1797572849512",
+          "symbol": "DOGS",
+          "name": "Dog coins",
+          "agentLabel": "Neutral",
+          "actualChange24hPct": 7.265345669710473,
+          "outcome": "miss",
+          "poolLamports": 0,
+          "stakes": 0
+        },
+        {
+          "roundId": "cat-themed-coins-1797572849512",
+          "symbol": "CATS",
+          "name": "Cat coins",
+          "agentLabel": "Neutral",
+          "actualChange24hPct": 6.757047679717601,
+          "outcome": "miss",
+          "poolLamports": 0,
+          "stakes": 0
+        },
+        {
+          "roundId": "frog-themed-coins-1797572849512",
+          "symbol": "FROGS",
+          "name": "Frog coins",
+          "agentLabel": "Neutral",
+          "actualChange24hPct": 7.7454187086052215,
+          "outcome": "miss",
+          "poolLamports": 0,
+          "stakes": 0
+        },
+        {
+          "roundId": "pump-fun-1797572849512",
+          "symbol": "PUMP",
+          "name": "Pump.fun coins",
+          "agentLabel": "Neutral",
+          "actualChange24hPct": 6.420362656939388,
+          "outcome": "miss",
+          "poolLamports": 0,
+          "stakes": 0
+        },
+        {
+          "roundId": "prediction-markets-1797572849512",
+          "symbol": "PREDICT",
+          "name": "Prediction markets",
+          "agentLabel": "Neutral",
+          "actualChange24hPct": -2.252570817238089,
+          "outcome": "hit",
+          "poolLamports": 0,
+          "stakes": 0
+        },
+        {
+          "roundId": "privacy-coins-1797572849512",
+          "symbol": "PRIVACY",
+          "name": "Privacy coins",
+          "agentLabel": "Neutral",
+          "actualChange24hPct": 4.27819919735926,
+          "outcome": "hit",
+          "poolLamports": 0,
+          "stakes": 0
+        },
+        {
+          "roundId": "gaming-1797572849512",
+          "symbol": "GAMING",
+          "name": "Crypto gaming",
+          "agentLabel": "Neutral",
+          "actualChange24hPct": 3.3002837458307455,
+          "outcome": "hit",
+          "poolLamports": 0,
+          "stakes": 0
+        }
+      ],
+      "payouts": [],
+      "payoutFailures": 0,
+      "vaultLamports": 5069940000
     }
   ]
 }
