@@ -22583,6 +22583,20 @@
       "payouts": [],
       "payoutFailures": 0,
       "vaultLamports": 5069940000
+    },
+    {
+      "ts": 1798170453527,
+      "finishedAt": 1798170453720,
+      "trigger": "keeper",
+      "runUrl": "https://github.com/nehaiqoo-source/the-crier/actions/runs/51719472280",
+      "categoriesScanned": 787,
+      "calls": [],
+      "opened": 0,
+      "openSkippedReason": "last batch opened 60 min ago; next batch after 170 min",
+      "settled": [],
+      "payouts": [],
+      "payoutFailures": 0,
+      "vaultLamports": 5069940000
     }
   ]
 }
