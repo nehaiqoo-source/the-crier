@@ -24683,6 +24683,99 @@
       "payouts": [],
       "payoutFailures": 0,
       "vaultLamports": 5069940000
+    },
+    {
+      "ts": 1798264048504,
+      "finishedAt": 1798264048698,
+      "trigger": "keeper",
+      "runUrl": "https://github.com/nehaiqoo-source/the-crier/actions/runs/51904947082",
+      "categoriesScanned": 787,
+      "calls": [
+        {
+          "symbol": "MEME",
+          "name": "Meme coins",
+          "label": "Neutral",
+          "change24h": -2.0080584824612897
+        },
+        {
+          "symbol": "AI",
+          "name": "Artificial Intelligence",
+          "label": "Neutral",
+          "change24h": 0.8444518597542876
+        },
+        {
+          "symbol": "AGENTS",
+          "name": "AI Agents",
+          "label": "Neutral",
+          "change24h": -0.600805899118698
+        },
+        {
+          "symbol": "SOLMEME",
+          "name": "Solana memes",
+          "label": "Neutral",
+          "change24h": -0.7603141185080898
+        },
+        {
+          "symbol": "DEPIN",
+          "name": "DePIN",
+          "label": "Neutral",
+          "change24h": -0.10431164148985463
+        },
+        {
+          "symbol": "RWA",
+          "name": "Real-world assets",
+          "label": "Neutral",
+          "change24h": 0.45453563515802825
+        },
+        {
+          "symbol": "DOGS",
+          "name": "Dog coins",
+          "label": "Neutral",
+          "change24h": -2.459838178905753
+        },
+        {
+          "symbol": "CATS",
+          "name": "Cat coins",
+          "label": "Neutral",
+          "change24h": -3.340920548319156
+        },
+        {
+          "symbol": "FROGS",
+          "name": "Frog coins",
+          "label": "Neutral",
+          "change24h": -1.6972215673055717
+        },
+        {
+          "symbol": "PUMP",
+          "name": "Pump.fun coins",
+          "label": "Neutral",
+          "change24h": 3.4070573496457173
+        },
+        {
+          "symbol": "PREDICT",
+          "name": "Prediction markets",
+          "label": "Neutral",
+          "change24h": -0.3250788356413735
+        },
+        {
+          "symbol": "PRIVACY",
+          "name": "Privacy coins",
+          "label": "Neutral",
+          "change24h": -0.30881815711519184
+        },
+        {
+          "symbol": "GAMING",
+          "name": "Crypto gaming",
+          "label": "Neutral",
+          "change24h": -1.4823616332395202
+        }
+      ],
+      "opened": 13,
+      "openSkippedReason": null,
+      "settled": [],
+      "payouts": [],
+      "payoutFailures": 0,
+      "vaultLamports": 5069940000
     }
   ]
 }
