@@ -1,99 +1,6 @@
 {
   "runs": [
     {
-      "ts": 1797141124270,
-      "finishedAt": 1797141124270,
-      "trigger": "backfill",
-      "runUrl": null,
-      "categoriesScanned": null,
-      "calls": [
-        {
-          "symbol": "AGENTS",
-          "name": "AI Agents",
-          "label": "Neutral",
-          "change24h": 2.385040920221922
-        },
-        {
-          "symbol": "AI",
-          "name": "Artificial Intelligence",
-          "label": "Neutral",
-          "change24h": 0.6010726835594628
-        },
-        {
-          "symbol": "CATS",
-          "name": "Cat coins",
-          "label": "Neutral",
-          "change24h": 1.4999370639296372
-        },
-        {
-          "symbol": "DEPIN",
-          "name": "DePIN",
-          "label": "Neutral",
-          "change24h": 1.2661534563509007
-        },
-        {
-          "symbol": "DOGS",
-          "name": "Dog coins",
-          "label": "Neutral",
-          "change24h": 1.5008026050426444
-        },
-        {
-          "symbol": "FROGS",
-          "name": "Frog coins",
-          "label": "Neutral",
-          "change24h": -1.0043338833607454
-        },
-        {
-          "symbol": "GAMING",
-          "name": "Crypto gaming",
-          "label": "Neutral",
-          "change24h": 0.800882410873129
-        },
-        {
-          "symbol": "MEME",
-          "name": "Meme coins",
-          "label": "Neutral",
-          "change24h": 1.6334336644742407
-        },
-        {
-          "symbol": "PREDICT",
-          "name": "Prediction markets",
-          "label": "Neutral",
-          "change24h": -2.679085533297827
-        },
-        {
-          "symbol": "PRIVACY",
-          "name": "Privacy coins",
-          "label": "Neutral",
-          "change24h": 0.0028449095461471363
-        },
-        {
-          "symbol": "PUMP",
-          "name": "Pump.fun coins",
-          "label": "Neutral",
-          "change24h": 2.013116667714078
-        },
-        {
-          "symbol": "RWA",
-          "name": "Real-world assets",
-          "label": "Neutral",
-          "change24h": 0.7159547511038873
-        },
-        {
-          "symbol": "SOLMEME",
-          "name": "Solana memes",
-          "label": "Neutral",
-          "change24h": 0.8067970738691203
-        }
-      ],
-      "opened": 0,
-      "openSkippedReason": null,
-      "settled": [],
-      "payouts": [],
-      "payoutFailures": 0,
-      "vaultLamports": null
-    },
-    {
       "ts": 1797158109784,
       "finishedAt": 1797158109784,
       "trigger": "backfill",
@@ -29552,6 +29459,20 @@
       "calls": [],
       "opened": 0,
       "openSkippedReason": "last batch opened 113 min ago; next batch after 170 min",
+      "settled": [],
+      "payouts": [],
+      "payoutFailures": 0,
+      "vaultLamports": 5069940000
+    },
+    {
+      "ts": 1798476442980,
+      "finishedAt": 1798476443188,
+      "trigger": "keeper",
+      "runUrl": "https://github.com/nehaiqoo-source/the-crier/actions/runs/52340298956",
+      "categoriesScanned": 787,
+      "calls": [],
+      "opened": 0,
+      "openSkippedReason": "last batch opened 120 min ago; next batch after 170 min",
       "settled": [],
       "payouts": [],
       "payoutFailures": 0,
