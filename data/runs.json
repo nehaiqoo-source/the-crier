@@ -1,20 +1,6 @@
 {
   "runs": [
     {
-      "ts": 1797461250576,
-      "finishedAt": 1797461250856,
-      "trigger": "keeper",
-      "runUrl": "https://github.com/nehaiqoo-source/the-crier/actions/runs/49924474241",
-      "categoriesScanned": 787,
-      "calls": [],
-      "opened": 0,
-      "openSkippedReason": "last batch opened 120 min ago; next batch after 170 min",
-      "settled": [],
-      "payouts": [],
-      "payoutFailures": 0,
-      "vaultLamports": 5069940000
-    },
-    {
       "ts": 1797464839752,
       "finishedAt": 1797464839895,
       "trigger": "keeper",
@@ -29745,6 +29731,20 @@
       "calls": [],
       "opened": 0,
       "openSkippedReason": "last batch opened 120 min ago; next batch after 170 min",
+      "settled": [],
+      "payouts": [],
+      "payoutFailures": 0,
+      "vaultLamports": 5069940000
+    },
+    {
+      "ts": 1798703748044,
+      "finishedAt": 1798703748212,
+      "trigger": "schedule",
+      "runUrl": "https://github.com/nehaiqoo-source/the-crier/actions/runs/52927092826",
+      "categoriesScanned": 787,
+      "calls": [],
+      "opened": 0,
+      "openSkippedReason": "last batch opened 128 min ago; next batch after 170 min",
       "settled": [],
       "payouts": [],
       "payoutFailures": 0,
