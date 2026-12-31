@@ -1,99 +1,6 @@
 {
   "runs": [
     {
-      "ts": 1797518854009,
-      "finishedAt": 1797518854273,
-      "trigger": "keeper",
-      "runUrl": "https://github.com/nehaiqoo-source/the-crier/actions/runs/50079846452",
-      "categoriesScanned": 787,
-      "calls": [
-        {
-          "symbol": "MEME",
-          "name": "Meme coins",
-          "label": "Bullish",
-          "change24h": 5.598513100692736
-        },
-        {
-          "symbol": "AI",
-          "name": "Artificial Intelligence",
-          "label": "Neutral",
-          "change24h": 4.621071497309294
-        },
-        {
-          "symbol": "AGENTS",
-          "name": "AI Agents",
-          "label": "Bullish",
-          "change24h": 7.2048289564805215
-        },
-        {
-          "symbol": "SOLMEME",
-          "name": "Solana memes",
-          "label": "Bullish",
-          "change24h": 7.107433351152868
-        },
-        {
-          "symbol": "DEPIN",
-          "name": "DePIN",
-          "label": "Neutral",
-          "change24h": 4.739458417530293
-        },
-        {
-          "symbol": "RWA",
-          "name": "Real-world assets",
-          "label": "Neutral",
-          "change24h": 3.4530957907338324
-        },
-        {
-          "symbol": "DOGS",
-          "name": "Dog coins",
-          "label": "Bullish",
-          "change24h": 5.605041414129419
-        },
-        {
-          "symbol": "CATS",
-          "name": "Cat coins",
-          "label": "Bullish",
-          "change24h": 7.141175660867397
-        },
-        {
-          "symbol": "FROGS",
-          "name": "Frog coins",
-          "label": "Bullish",
-          "change24h": 6.997203636545983
-        },
-        {
-          "symbol": "PUMP",
-          "name": "Pump.fun coins",
-          "label": "Bullish",
-          "change24h": 5.264648402961586
-        },
-        {
-          "symbol": "PREDICT",
-          "name": "Prediction markets",
-          "label": "Neutral",
-          "change24h": 0.7673827997893887
-        },
-        {
-          "symbol": "PRIVACY",
-          "name": "Privacy coins",
-          "label": "Bullish",
-          "change24h": 6.201129399954825
-        },
-        {
-          "symbol": "GAMING",
-          "name": "Crypto gaming",
-          "label": "Neutral",
-          "change24h": 2.543184062904633
-        }
-      ],
-      "opened": 13,
-      "openSkippedReason": null,
-      "settled": [],
-      "payouts": [],
-      "payoutFailures": 0,
-      "vaultLamports": 5069940000
-    },
-    {
       "ts": 1797522446189,
       "finishedAt": 1797522446461,
       "trigger": "keeper",
@@ -29745,6 +29652,99 @@
       "calls": [],
       "opened": 0,
       "openSkippedReason": "last batch opened 120 min ago; next batch after 170 min",
+      "settled": [],
+      "payouts": [],
+      "payoutFailures": 0,
+      "vaultLamports": 5069940000
+    },
+    {
+      "ts": 1798760838515,
+      "finishedAt": 1798760838756,
+      "trigger": "keeper",
+      "runUrl": "https://github.com/nehaiqoo-source/the-crier/actions/runs/53057567821",
+      "categoriesScanned": 787,
+      "calls": [
+        {
+          "symbol": "MEME",
+          "name": "Meme coins",
+          "label": "Neutral",
+          "change24h": -4.125923465001721
+        },
+        {
+          "symbol": "AI",
+          "name": "Artificial Intelligence",
+          "label": "Neutral",
+          "change24h": -1.7935673791186477
+        },
+        {
+          "symbol": "AGENTS",
+          "name": "AI Agents",
+          "label": "Neutral",
+          "change24h": -3.0340322183869484
+        },
+        {
+          "symbol": "SOLMEME",
+          "name": "Solana memes",
+          "label": "Neutral",
+          "change24h": -4.01306116262116
+        },
+        {
+          "symbol": "DEPIN",
+          "name": "DePIN",
+          "label": "Neutral",
+          "change24h": -0.955424563028225
+        },
+        {
+          "symbol": "RWA",
+          "name": "Real-world assets",
+          "label": "Neutral",
+          "change24h": 0.4708792039067646
+        },
+        {
+          "symbol": "DOGS",
+          "name": "Dog coins",
+          "label": "Neutral",
+          "change24h": -2.1277722843714466
+        },
+        {
+          "symbol": "CATS",
+          "name": "Cat coins",
+          "label": "Neutral",
+          "change24h": 2.798183275775991
+        },
+        {
+          "symbol": "FROGS",
+          "name": "Frog coins",
+          "label": "Bearish",
+          "change24h": -5.874605985740849
+        },
+        {
+          "symbol": "PUMP",
+          "name": "Pump.fun coins",
+          "label": "Neutral",
+          "change24h": -4.528217006140074
+        },
+        {
+          "symbol": "PREDICT",
+          "name": "Prediction markets",
+          "label": "Bearish",
+          "change24h": -6.29474610388642
+        },
+        {
+          "symbol": "PRIVACY",
+          "name": "Privacy coins",
+          "label": "Neutral",
+          "change24h": 2.5266080420080725
+        },
+        {
+          "symbol": "GAMING",
+          "name": "Crypto gaming",
+          "label": "Neutral",
+          "change24h": 1.011895773681573
+        }
+      ],
+      "opened": 13,
+      "openSkippedReason": null,
       "settled": [],
       "payouts": [],
       "payoutFailures": 0,
